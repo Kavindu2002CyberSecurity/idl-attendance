@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id                     String             @id @default(uuid())
+  employeeNumber         String             @unique
+  fullName               String
+  phone                  String             @unique
+  email                  String             @unique
+  department             String
+  isColomboDeliverySales Boolean            @default(false)
+  emailVerified          Boolean            @default(false)
+  phoneVerified          Boolean            @default(false)
+  emailVerifyToken       String?            @unique
+  phoneOtpCode           String?
+  otpExpiresAt           DateTime?
+  deviceFingerprint      String?            @unique
+  isActive               Boolean            @default(false)
+  createdAt              DateTime           @default(now())
+  attendances            AttendanceRecord[]
+}
+
+model AttendanceRecord {
+  id                      String    @id @default(uuid())
+  employeeId              String
+  employee                Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  attendanceDate          String
+  inTime                  DateTime
+  outTime                 DateTime?
+  inLatitude              Float
+  inLongitude             Float
+  inLocationLabel         String?
+  outLatitude             Float?
+  outLongitude            Float?
+  outLocationLabel        String?
+  isOutstation            Boolean   @default(false)
+  deliveryOfficerName     String?
+  deliveryBookPhotoInUrl  String?
+  deliveryBookPhotoOutUrl String?
+  status                  String    @default("CHECKED_IN")
+  createdAt               DateTime  @default(now())
+
+  @@unique([employeeId, attendanceDate])
+  @@index([attendanceDate])
+}
